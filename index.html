@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Homework Hub</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #1f2540;
+    --muted: #6b7390;
+    --line: #e4e8f2;
+    --brand: #5b6cff;
+    --brand-dark: #4452e6;
+    --green: #1faa6b;
+    --green-bg: #e6f7ee;
+    --amber: #c8870a;
+    --amber-bg: #fdf3e0;
+    --blue-bg: #eaf0ff;
+    --danger: #d8413c;
+    --shadow: 0 8px 30px rgba(40, 50, 90, 0.08);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 20px 18px 80px; }
+
+  /* Header */
+  header.topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(244,246,251,0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 900px; margin: 0 auto; padding: 14px 18px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; }
+  .logo .mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--brand), #8a7bff);
+    display: grid; place-items: center; color: #fff; font-size: 19px;
+  }
+  .spacer { flex: 1; }
+
+  /* Tabs */
+  .tabs { display: inline-flex; background: #e9edf7; border-radius: 12px; padding: 4px; gap: 4px; }
+  .tabs button {
+    border: 0; background: transparent; padding: 8px 16px; border-radius: 9px;
+    font-weight: 600; font-size: 14px; color: var(--muted); cursor: pointer;
+  }
+  .tabs button.active { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(40,50,90,0.1); }
+
+  /* Buttons */
+  button.btn {
+    border: 0; border-radius: 11px; padding: 11px 18px; font-size: 14px; font-weight: 700;
+    cursor: pointer; background: var(--brand); color: #fff; transition: filter .15s, transform .05s;
+  }
+  button.btn:hover { filter: brightness(1.06); }
+  button.btn:active { transform: translateY(1px); }
+  button.btn.ghost { background: #eef1f9; color: var(--ink); }
+  button.btn.ghost:hover { background: #e3e8f5; }
+  button.btn.small { padding: 7px 12px; font-size: 13px; border-radius: 9px; }
+  button.btn.danger { background: var(--danger); }
+  button.btn.green { background: var(--green); }
+  button.icon { border:0; background:transparent; cursor:pointer; color: var(--muted); font-size:18px; padding:4px 8px; border-radius:8px; }
+  button.icon:hover { background:#eef1f9; color: var(--ink); }
+
+  /* Cards */
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px;
+  }
+  .card h2 { margin: 0 0 4px; font-size: 18px; }
+  .card .sub { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+
+  label { display:block; font-weight: 600; font-size: 13px; margin: 0 0 6px; color: var(--ink); }
+  input[type=text], input[type=password], textarea, select {
+    width: 100%; border: 1px solid var(--line); border-radius: 11px; padding: 11px 13px;
+    font-size: 15px; font-family: inherit; color: var(--ink); background: #fdfdff;
+  }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--blue-bg); border-color: var(--brand); }
+  textarea { resize: vertical; min-height: 80px; }
+  .field { margin-bottom: 14px; }
+  .hint { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
+  .row { display:flex; gap: 12px; flex-wrap: wrap; }
+  .row > * { flex: 1; min-width: 140px; }
+
+  /* Badges */
+  .badge { display:inline-block; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+  .badge.pending { background: var(--amber-bg); color: var(--amber); }
+  .badge.answered { background: var(--blue-bg); color: var(--brand-dark); }
+  .badge.reviewed { background: var(--green-bg); color: var(--green); }
+
+  /* Homework item (student) */
+  .hw { border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 14px; background:#fff; }
+  .hw-head { display:flex; align-items:flex-start; gap:10px; justify-content: space-between; }
+  .hw-subject { font-size: 12px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--brand); }
+  .hw-q { font-size: 16px; font-weight: 600; margin: 4px 0 2px; white-space: pre-wrap; }
+  .hw-meta { font-size: 12.5px; color: var(--muted); }
+  .feedback-box { margin-top: 12px; background: var(--green-bg); border-radius: 11px; padding: 12px 14px; }
+  .feedback-box .lbl { font-size: 12px; font-weight: 800; color: var(--green); text-transform: uppercase; letter-spacing:.03em; }
+  .feedback-box .txt { white-space: pre-wrap; margin-top: 3px; }
+
+  /* Spreadsheet grid (parent) */
+  .grid-wrap { overflow-x: auto; border:1px solid var(--line); border-radius: 12px; }
+  table.grid { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; }
+  table.grid th { background:#f0f3fb; text-align:left; padding: 10px 12px; font-size: 12px; text-transform: uppercase; letter-spacing:.03em; color: var(--muted); border-bottom: 1px solid var(--line); position: sticky; top:0; }
+  table.grid td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.grid tr:last-child td { border-bottom: 0; }
+  table.grid textarea, table.grid input[type=text] { border:1px solid transparent; background: transparent; padding: 7px 8px; border-radius: 8px; min-height: 38px; }
+  table.grid textarea:hover, table.grid input:hover { background:#fafbff; border-color: var(--line); }
+  table.grid textarea:focus, table.grid input:focus { background:#fff; }
+  .answer-cell { white-space: pre-wrap; color: var(--ink); }
+  .answer-cell.empty { color: var(--muted); font-style: italic; }
+
+  /* Photos */
+  .photos { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+  .thumb { position:relative; width:84px; height:84px; border-radius:10px; overflow:hidden; border:1px solid var(--line); background:#f0f3fb; }
+  .thumb img { width:100%; height:100%; object-fit:cover; cursor:zoom-in; display:block; }
+  .thumb-x {
+    position:absolute; top:3px; right:3px; width:22px; height:22px; border:0; border-radius:50%;
+    background:rgba(20,25,45,.7); color:#fff; font-size:15px; line-height:1; cursor:pointer; display:grid; place-items:center;
+  }
+  .thumb-x:hover { background:var(--danger); }
+  .mini { width:54px; height:54px; object-fit:cover; border-radius:8px; border:1px solid var(--line); cursor:zoom-in; }
+  .photo-btn { position:relative; overflow:hidden; }
+  /* Lightbox */
+  #imgModal { background: rgba(15,18,35,.88); }
+  #imgModal img { max-width:92vw; max-height:90vh; border-radius:12px; box-shadow:var(--shadow); }
+  #imgModal .close-x { position:fixed; top:18px; right:22px; font-size:30px; color:#fff; cursor:pointer; background:none; border:0; }
+
+  /* Empty state */
+  .empty { text-align:center; padding: 50px 20px; color: var(--muted); }
+  .empty .big { font-size: 46px; margin-bottom: 8px; }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color:#fff; padding: 12px 20px; border-radius: 12px; font-weight:600; font-size: 14px;
+    opacity: 0; pointer-events:none; transition: all .25s; z-index: 100; box-shadow: var(--shadow);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.err { background: var(--danger); }
+
+  /* Modal */
+  .modal-bg { position: fixed; inset:0; background: rgba(20,25,45,.45); display:none; place-items:center; z-index: 50; padding: 18px; }
+  .modal-bg.show { display: grid; }
+  .modal { background:#fff; border-radius: var(--radius); padding: 24px; max-width: 440px; width: 100%; box-shadow: var(--shadow); }
+  .modal h2 { margin-top:0; }
+
+  .sync { font-size: 12.5px; color: var(--muted); display:flex; align-items:center; gap:6px; }
+  .dot { width:8px; height:8px; border-radius:50%; background: var(--green); display:inline-block; }
+  .dot.off { background: #c2c8d8; }
+  .center { text-align:center; }
+  a.link { color: var(--brand-dark); }
+  .pill-row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .count { font-size:13px; color:var(--muted); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="logo"><span class="mark">📚</span> Homework Hub</div>
+    <div class="spacer"></div>
+    <div class="tabs" id="tabs" style="display:none">
+      <button data-view="student" class="active">🎒 My Homework</button>
+      <button data-view="parent">👪 Parent Dashboard</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap" id="app"><!-- rendered by JS --></div>
+
+<div id="toast"></div>
+
+<!-- Image lightbox -->
+<div class="modal-bg" id="imgModal">
+  <button class="close-x" id="imgModalClose">×</button>
+  <img id="imgModalImg" alt="Homework photo" />
+</div>
+
+<!-- Password modal -->
+<div class="modal-bg" id="pwModal">
+  <div class="modal">
+    <h2>🔒 Parent Dashboard</h2>
+    <p class="sub" style="color:var(--muted);margin-top:0">Enter the parent password to view answers and assign homework.</p>
+    <div class="field">
+      <input type="password" id="pwInput" placeholder="Password" autocomplete="current-password" />
+    </div>
+    <div class="row">
+      <button class="btn ghost" id="pwCancel">Cancel</button>
+      <button class="btn" id="pwOk">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   Homework Hub — single-file app backed by jsonbin.io
+   ============================================================ */
+
+const LS_KEY = "homeworkHub.config.v1";
+const API = "https://api.jsonbin.io/v3";
+
+let cfg = loadConfig();          // { masterKey, binId }
+let data = null;                 // { config:{parentPasswordHash}, homework:[...] }
+let view = "student";            // 'student' | 'parent' | 'setup'
+let parentUnlocked = false;
+let lastSync = null;
+let saving = false;
+
+/* ---------- config persistence ---------- */
+function loadConfig() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; }
+  catch { return {}; }
+}
+function saveConfig() { localStorage.setItem(LS_KEY, JSON.stringify(cfg)); }
+function isConfigured() { return !!(cfg.masterKey && cfg.binId); }
+
+/* ---------- crypto helper for password ---------- */
+async function sha256(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+/* ---------- jsonbin API ---------- */
+async function apiHeaders() {
+  return { "Content-Type": "application/json", "X-Master-Key": cfg.masterKey, "X-Bin-Meta": "false" };
+}
+async function apiGet() {
+  const res = await fetch(`${API}/b/${cfg.binId}/latest`, { headers: await apiHeaders() });
+  if (!res.ok) throw new Error(`Read failed (${res.status})`);
+  return await res.json();
+}
+async function apiPut(payload) {
+  const res = await fetch(`${API}/b/${cfg.binId}`, {
+    method: "PUT", headers: await apiHeaders(), body: JSON.stringify(payload)
+  });
+  if (!res.ok) throw new Error(`Save failed (${res.status})`);
+  return await res.json();
+}
+async function apiCreate(payload) {
+  const res = await fetch(`${API}/b`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Master-Key": cfg.masterKey, "X-Bin-Name": "Homework Hub", "X-Bin-Private": "true" },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) throw new Error(`Could not create storage (${res.status}). Check your key.`);
+  const j = await res.json();
+  return j.metadata.id;
+}
+
+/* ---------- data load / save ---------- */
+async function loadData() {
+  data = await apiGet();
+  if (!data || typeof data !== "object") data = {};
+  if (!Array.isArray(data.homework)) data.homework = [];
+  if (!data.config) data.config = {};
+  lastSync = new Date();
+}
+async function persist() {
+  if (saving) return;
+  saving = true;
+  try {
+    await apiPut(data);
+    lastSync = new Date();
+    toast("Saved ✓");
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    saving = false;
+    renderSyncStatus();
+  }
+}
+
+/* ---------- ui helpers ---------- */
+const $app = document.getElementById("app");
+function el(html) { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; }
+function esc(s) { return (s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c])); }
+let toastTimer;
+function toast(msg, isErr) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.className = "show" + (isErr ? " err" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.className = "", 2600);
+}
+function fmtDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + ", " +
+         d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+}
+function statusOf(hw) {
+  if (hw.feedback && hw.feedback.trim()) return "reviewed";
+  if ((hw.answer && hw.answer.trim()) || (hw.images && hw.images.length)) return "answered";
+  return "pending";
+}
+function statusLabel(s) { return { pending:"Pending", answered:"Answered", reviewed:"Reviewed ✓" }[s]; }
+
+/* ---------- photos ---------- */
+// Resize + JPEG-compress an image File to a small data URL so it fits in the bin.
+function compressImage(file, maxDim = 1280, quality = 0.6) {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith("image/")) return reject(new Error("Not an image"));
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read file"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Could not load image"));
+      img.onload = () => {
+        let { width, height } = img;
+        if (width >= height && width > maxDim) { height = Math.round(height * maxDim / width); width = maxDim; }
+        else if (height > maxDim) { width = Math.round(width * maxDim / height); height = maxDim; }
+        const canvas = document.createElement("canvas");
+        canvas.width = width; canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function openLightbox(src) {
+  document.getElementById("imgModalImg").src = src;
+  document.getElementById("imgModal").classList.add("show");
+}
+function closeLightbox() {
+  document.getElementById("imgModal").classList.remove("show");
+  document.getElementById("imgModalImg").src = "";
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function render() {
+  document.getElementById("tabs").style.display = isConfigured() ? "" : "none";
+  if (!isConfigured()) { view = "setup"; renderSetup(); return; }
+  if (view === "setup") { renderSetup(); return; }
+  if (view === "parent" && !parentUnlocked) { renderStudent(); return; }
+  if (view === "parent") renderParent(); else renderStudent();
+  renderSyncStatus();
+}
+
+function renderSyncStatus() {
+  const elx = document.getElementById("syncStatus");
+  if (!elx) return;
+  elx.innerHTML = `<span class="dot ${lastSync ? "" : "off"}"></span>` +
+    (saving ? "Saving…" : lastSync ? "Synced " + fmtDate(lastSync.toISOString()) : "Not synced");
+}
+
+/* ---------- SETUP ---------- */
+function renderSetup() {
+  $app.innerHTML = "";
+  const c = el(`<div class="card">
+    <h2>⚙️ One-time setup</h2>
+    <p class="sub">Homework Hub stores everything in your free <a class="link" href="https://jsonbin.io" target="_blank" rel="noopener">jsonbin.io</a> account so it syncs between devices. Set this up once.</p>
+
+    <div class="field">
+      <label>1. jsonbin.io Master Key (X-Master-Key)</label>
+      <input type="text" id="suKey" placeholder="$2a$10$..." value="${esc(cfg.masterKey || "")}" />
+      <div class="hint">Sign up free at jsonbin.io → <b>API Keys</b> → copy your Master Key.</div>
+    </div>
+
+    <div class="field">
+      <label>2. Storage Bin</label>
+      <div class="row">
+        <input type="text" id="suBin" placeholder="Existing Bin ID (optional)" value="${esc(cfg.binId || "")}" />
+        <button class="btn ghost" id="suCreate" style="flex:0 0 auto">＋ Create new bin</button>
+      </div>
+      <div class="hint">Leave blank and click <b>Create new bin</b> to make one automatically, or paste an existing Bin ID.</div>
+    </div>
+
+    <div class="field">
+      <label>3. Parent password</label>
+      <input type="password" id="suPw" placeholder="Choose a password for the dashboard" />
+      <div class="hint">Your parents use this to open the dashboard. (Stored only as a one-way hash.)</div>
+    </div>
+
+    <div class="pill-row">
+      <button class="btn" id="suSave">Save &amp; start</button>
+      <span class="sync" id="syncStatus"></span>
+    </div>
+  </div>`);
+  $app.appendChild(c);
+
+  document.getElementById("suCreate").onclick = async () => {
+    const key = document.getElementById("suKey").value.trim();
+    if (!key) return toast("Enter your Master Key first", true);
+    cfg.masterKey = key;
+    toast("Creating bin…");
+    try {
+      const id = await apiCreate({ config: {}, homework: [] });
+      document.getElementById("suBin").value = id;
+      toast("Bin created ✓");
+    } catch (e) { toast(e.message, true); }
+  };
+
+  document.getElementById("suSave").onclick = async () => {
+    const key = document.getElementById("suKey").value.trim();
+    const bin = document.getElementById("suBin").value.trim();
+    const pw  = document.getElementById("suPw").value;
+    if (!key) return toast("Master Key is required", true);
+    if (!bin) return toast("Create or enter a Bin ID", true);
+    if (!pw)  return toast("Choose a parent password", true);
+    cfg.masterKey = key; cfg.binId = bin; saveConfig();
+    try {
+      await loadData();
+      data.config.parentPasswordHash = await sha256(pw);
+      await persist();
+      view = "student";
+      render();
+    } catch (e) { toast(e.message, true); }
+  };
+  renderSyncStatus();
+}
+
+/* ---------- STUDENT VIEW ---------- */
+function renderStudent() {
+  $app.innerHTML = "";
+  const list = data.homework || [];
+  const head = el(`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+    <div>
+      <h2 style="margin:0">🎒 My Homework</h2>
+      <span class="count">${list.length} task${list.length===1?"":"s"} · ${list.filter(h=>statusOf(h)==="pending").length} to do</span>
+    </div>
+    <div class="pill-row">
+      <span class="sync" id="syncStatus"></span>
+      <button class="btn ghost small" id="refreshBtn">↻ Refresh</button>
+    </div>
+  </div>`);
+  $app.appendChild(head);
+  document.getElementById("refreshBtn").onclick = refresh;
+
+  if (!list.length) {
+    $app.appendChild(el(`<div class="card empty"><div class="big">🎉</div><div>No homework yet! Check back later.</div></div>`));
+    renderSyncStatus(); return;
+  }
+
+  // newest first
+  const sorted = [...list].sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
+  for (const hw of sorted) {
+    const st = statusOf(hw);
+    const node = el(`<div class="hw">
+      <div class="hw-head">
+        <div>
+          <div class="hw-subject">${esc(hw.subject || "Homework")}</div>
+          <div class="hw-q">${esc(hw.question)}</div>
+          <div class="hw-meta">Assigned ${fmtDate(hw.createdAt)}</div>
+        </div>
+        <span class="badge ${st}">${statusLabel(st)}</span>
+      </div>
+      <div class="field" style="margin-top:14px;margin-bottom:8px">
+        <label>Your answer</label>
+        <textarea data-id="${hw.id}" placeholder="Type your answer here…">${esc(hw.answer || "")}</textarea>
+      </div>
+      ${(hw.images||[]).length ? `<div class="photos">${(hw.images||[]).map((src,i)=>`<div class="thumb"><img src="${src}" data-view-img="${i}"/><button class="thumb-x" data-del-img="${i}" title="Remove photo">×</button></div>`).join("")}</div>` : ""}
+      <div class="pill-row" style="margin-top:10px">
+        <button class="btn small" data-save="${hw.id}">Save answer</button>
+        <label class="btn ghost small photo-btn">📷 Add photo of book<input type="file" accept="image/*" capture="environment" multiple hidden data-photo="${hw.id}"></label>
+        ${hw.answeredAt ? `<span class="count">Last saved ${fmtDate(hw.answeredAt)}</span>` : ""}
+      </div>
+      ${hw.feedback && hw.feedback.trim() ? `<div class="feedback-box"><div class="lbl">💬 Feedback from parent</div><div class="txt">${esc(hw.feedback)}</div></div>` : ""}
+    </div>`);
+    node.querySelector(`[data-save="${hw.id}"]`).onclick = async () => {
+      const val = node.querySelector(`textarea[data-id="${hw.id}"]`).value;
+      const target = data.homework.find(x => x.id === hw.id);
+      if (!target) return;
+      target.answer = val;
+      target.answeredAt = new Date().toISOString();
+      await persist();
+      renderStudent();
+    };
+    // photo upload
+    node.querySelector(`input[data-photo="${hw.id}"]`).onchange = async (e) => {
+      const files = [...e.target.files];
+      if (!files.length) return;
+      const target = data.homework.find(x => x.id === hw.id);
+      if (!target) return;
+      if (!Array.isArray(target.images)) target.images = [];
+      if (target.images.length + files.length > 6) return toast("Up to 6 photos per task", true);
+      toast("Adding photo…");
+      try {
+        for (const f of files) target.images.push(await compressImage(f));
+        target.answeredAt = new Date().toISOString();
+        await persist();
+        renderStudent();
+      } catch (err) { toast(err.message || "Could not add photo", true); }
+    };
+    // thumbnail view + delete
+    node.querySelectorAll("[data-view-img]").forEach(img =>
+      img.onclick = () => openLightbox((hw.images||[])[+img.dataset.viewImg]));
+    node.querySelectorAll("[data-del-img]").forEach(btn =>
+      btn.onclick = async () => {
+        if (!confirm("Remove this photo?")) return;
+        const target = data.homework.find(x => x.id === hw.id);
+        target.images.splice(+btn.dataset.delImg, 1);
+        await persist();
+        renderStudent();
+      });
+    $app.appendChild(node);
+  }
+  renderSyncStatus();
+}
+
+/* ---------- PARENT DASHBOARD ---------- */
+function renderParent() {
+  $app.innerHTML = "";
+  const list = data.homework || [];
+
+  const head = el(`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+    <div>
+      <h2 style="margin:0">👪 Parent Dashboard</h2>
+      <span class="count">${list.length} assigned · ${list.filter(h=>statusOf(h)==="answered").length} awaiting feedback</span>
+    </div>
+    <div class="pill-row">
+      <span class="sync" id="syncStatus"></span>
+      <button class="btn ghost small" id="refreshBtn">↻ Refresh</button>
+      <button class="btn ghost small" id="settingsBtn">⚙️ Settings</button>
+    </div>
+  </div>`);
+  $app.appendChild(head);
+  document.getElementById("refreshBtn").onclick = refresh;
+  document.getElementById("settingsBtn").onclick = openSettings;
+
+  // Add homework form
+  const addCard = el(`<div class="card">
+    <h2>✏️ Assign new homework</h2>
+    <p class="sub">Write a question for your child to answer.</p>
+    <div class="row">
+      <div class="field" style="flex:0 0 220px"><label>Subject</label><input type="text" id="newSubject" placeholder="e.g. Math, Reading" /></div>
+      <div class="field"><label>Question / task</label><textarea id="newQuestion" placeholder="What should they do?"></textarea></div>
+    </div>
+    <button class="btn green" id="addBtn">＋ Add homework</button>
+  </div>`);
+  $app.appendChild(addCard);
+  document.getElementById("addBtn").onclick = async () => {
+    const subject = document.getElementById("newSubject").value.trim();
+    const question = document.getElementById("newQuestion").value.trim();
+    if (!question) return toast("Write a question first", true);
+    data.homework.push({
+      id: crypto.randomUUID(), subject, question,
+      answer: "", feedback: "", createdAt: new Date().toISOString(), answeredAt: null
+    });
+    await persist();
+    renderParent();
+  };
+
+  // Spreadsheet-like grid
+  const gridCard = el(`<div class="card">
+    <h2>📋 Homework sheet</h2>
+    <p class="sub">Edit questions inline (like a spreadsheet), review answers, and leave feedback. Changes save when you click away.</p>
+    <div class="grid-wrap"><table class="grid">
+      <thead><tr>
+        <th style="width:120px">Subject</th>
+        <th style="width:230px">Question</th>
+        <th>Answer</th>
+        <th style="width:230px">Feedback</th>
+        <th style="width:90px">Status</th>
+        <th style="width:40px"></th>
+      </tr></thead>
+      <tbody id="gridBody"></tbody>
+    </table></div>
+  </div>`);
+  $app.appendChild(gridCard);
+
+  const tbody = gridCard.querySelector("#gridBody");
+  if (!list.length) {
+    tbody.appendChild(el(`<tr><td colspan="6" class="center" style="padding:30px;color:var(--muted)">No homework assigned yet — add one above.</td></tr>`));
+  }
+  const sorted = [...list].sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
+  for (const hw of sorted) {
+    const st = statusOf(hw);
+    const tr = el(`<tr>
+      <td><input type="text" data-f="subject" value="${esc(hw.subject)}" placeholder="Subject" /></td>
+      <td><textarea data-f="question">${esc(hw.question)}</textarea></td>
+      <td>${(hw.answer && hw.answer.trim()) || (hw.images||[]).length
+            ? `${hw.answer && hw.answer.trim() ? `<div class="answer-cell">${esc(hw.answer)}</div>` : ""}
+               ${(hw.images||[]).length ? `<div class="photos">${(hw.images||[]).map((src,i)=>`<img class="mini" src="${src}" data-pview="${i}" title="Click to enlarge"/>`).join("")}</div>` : ""}`
+            : `<div class="answer-cell empty">— not answered yet —</div>`}
+          ${hw.answeredAt ? `<div class="count" style="margin-top:4px">${fmtDate(hw.answeredAt)}</div>` : ""}</td>
+      <td><textarea data-f="feedback" placeholder="Leave feedback…">${esc(hw.feedback)}</textarea></td>
+      <td><span class="badge ${st}">${statusLabel(st)}</span></td>
+      <td><button class="icon" title="Delete">🗑️</button></td>
+    </tr>`);
+    // inline edits -> save on blur if changed
+    tr.querySelectorAll("[data-f]").forEach(inp => {
+      inp.addEventListener("blur", async () => {
+        const field = inp.getAttribute("data-f");
+        const target = data.homework.find(x => x.id === hw.id);
+        if (!target) return;
+        if ((target[field] || "") === inp.value) return; // no change
+        target[field] = inp.value;
+        await persist();
+        renderParent();
+      });
+    });
+    tr.querySelectorAll("[data-pview]").forEach(img =>
+      img.onclick = () => openLightbox((hw.images||[])[+img.dataset.pview]));
+    tr.querySelector(".icon").onclick = async () => {
+      if (!confirm("Delete this homework? This cannot be undone.")) return;
+      data.homework = data.homework.filter(x => x.id !== hw.id);
+      await persist();
+      renderParent();
+    };
+    tbody.appendChild(tr);
+  }
+  renderSyncStatus();
+}
+
+/* ---------- settings (inside parent) ---------- */
+function openSettings() {
+  $app.innerHTML = "";
+  const c = el(`<div class="card">
+    <h2>⚙️ Settings</h2>
+    <p class="sub">Manage the parent password and storage connection.</p>
+
+    <div class="field">
+      <label>Change parent password</label>
+      <input type="password" id="setPw" placeholder="New password (leave blank to keep)" />
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0" />
+    <div class="field">
+      <label>jsonbin Master Key</label>
+      <input type="text" id="setKey" value="${esc(cfg.masterKey)}" />
+    </div>
+    <div class="field">
+      <label>Bin ID</label>
+      <input type="text" id="setBin" value="${esc(cfg.binId)}" />
+    </div>
+    <div class="pill-row">
+      <button class="btn" id="setSave">Save settings</button>
+      <button class="btn ghost" id="setBack">← Back</button>
+    </div>
+    <p class="hint" style="margin-top:18px">Share this app file + the Bin ID + Master Key with your child's device so they can answer homework. They won't have the parent password.</p>
+  </div>`);
+  $app.appendChild(c);
+  document.getElementById("setBack").onclick = renderParent;
+  document.getElementById("setSave").onclick = async () => {
+    const pw = document.getElementById("setPw").value;
+    cfg.masterKey = document.getElementById("setKey").value.trim();
+    cfg.binId = document.getElementById("setBin").value.trim();
+    saveConfig();
+    try {
+      if (pw) { data.config.parentPasswordHash = await sha256(pw); }
+      await persist();
+      toast("Settings saved ✓");
+      renderParent();
+    } catch (e) { toast(e.message, true); }
+  };
+}
+
+/* ---------- refresh ---------- */
+async function refresh() {
+  try { await loadData(); toast("Up to date ✓"); render(); }
+  catch (e) { toast(e.message, true); }
+}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-view]");
+  if (!b) return;
+  const target = b.dataset.view;
+  if (target === "parent" && !parentUnlocked) { showPwModal(); return; }
+  setTab(target);
+});
+function setTab(v) {
+  view = v;
+  document.querySelectorAll("#tabs button").forEach(btn => btn.classList.toggle("active", btn.dataset.view === v));
+  render();
+}
+
+/* image lightbox */
+document.getElementById("imgModalClose").onclick = closeLightbox;
+document.getElementById("imgModal").addEventListener("click", e => {
+  if (e.target.id === "imgModal") closeLightbox();
+});
+
+/* password modal */
+const pwModal = document.getElementById("pwModal");
+function showPwModal() {
+  pwModal.classList.add("show");
+  const inp = document.getElementById("pwInput");
+  inp.value = ""; setTimeout(() => inp.focus(), 50);
+}
+function hidePwModal() { pwModal.classList.remove("show"); }
+document.getElementById("pwCancel").onclick = () => { hidePwModal(); setTab("student"); };
+document.getElementById("pwOk").onclick = checkPw;
+document.getElementById("pwInput").addEventListener("keydown", e => { if (e.key === "Enter") checkPw(); });
+async function checkPw() {
+  const val = document.getElementById("pwInput").value;
+  const hash = await sha256(val);
+  if (hash === (data?.config?.parentPasswordHash)) {
+    parentUnlocked = true; hidePwModal(); setTab("parent");
+  } else {
+    toast("Wrong password", true);
+  }
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+(async function boot() {
+  if (!isConfigured()) { render(); return; }
+  try { await loadData(); }
+  catch (e) { toast("Could not load: " + e.message, true); }
+  render();
+})();
+</script>
+</body>
+</html>
